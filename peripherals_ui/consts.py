@@ -13,7 +13,7 @@ import os
 
 # Microdrop package imports.
 from dropbot_controller.consts import SET_REALTIME_MODE
-from peripheral_controller.consts import DEVICE_NAME, START_DEVICE_MONITORING
+from peripheral_controller.consts import DEVICE_NAME
 
 # Microdrop style imports.
 from microdrop_style.colors import GREY, SUCCESS_COLOR
@@ -31,7 +31,6 @@ ACTOR_TOPIC_DICT = {
     listener_name: [
         f"{DEVICE_NAME}/signals/#",
         SET_REALTIME_MODE,
-        START_DEVICE_MONITORING,
     ]
 }
 
