@@ -27,11 +27,9 @@ class PeripheralModel(HasTraits):
     status = Bool(False)
     position = Float(0.0)  # Position in mm
     realtime_mode = Bool(False)
-    # True once a connection search has been requested (by button or menu
-    # action) this session.
-    search_requested = Bool(False)
     # True while the backend's monitor thread is actively scanning for the board
-    # (driven by the ZStage/signals/searching signal). Gates the status-icon click.
+    # (driven by the ZStage/signals/searching signal). Gates the search clicks
+    # of the status-bar icon and the pane's status dot.
     searching = Bool(False)
 
     # Derived icon color; the base pane's _sync_model_icon_color observer

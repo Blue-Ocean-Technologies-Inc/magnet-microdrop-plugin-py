@@ -108,11 +108,12 @@ class ZStageViewModel(HasTraits):
 
     @log_function_call_and_exceptions
     def search_connection(self):
-        """Mirror of the menu-bar 'Search Connection' action."""
-        if self.model.search_requested:
+        """Mirror of the menu-bar 'Search Connection' action, ignored while a
+        search is running. The backend answers with its searching state."""
+        if self.model.searching:
             return
+
         publish_message("", START_DEVICE_MONITORING)
-        self.model.search_requested = True
 
     # --- Logic Methods ---
     # These contain the formatting logic, so observers are simple.
@@ -159,10 +160,9 @@ class ZStageViewModel(HasTraits):
         # Emit the raw float value for the spin box
         self.view_signals.position_value_changed.emit(event.new)
 
-    @observe("model:search_requested")
-    def _on_search_requested_changed(self, event):
-        """Disable the search button once a search has been requested (button
-        or menu)."""
+    @observe("model:searching")
+    def _on_searching_changed(self, event):
+        """Disable the search button while the backend is searching."""
         self.view_signals.search_enabled_changed.emit(not event.new)
 
     # --- Initializer ---
@@ -172,4 +172,4 @@ class ZStageViewModel(HasTraits):
         self._update_position_display()
         self.view_signals.position_value_changed.emit(self.model.position)
         self.view_signals.controls_enabled_changed.emit(self.model.status)
-        self.view_signals.search_enabled_changed.emit(not self.model.search_requested)
+        self.view_signals.search_enabled_changed.emit(not self.model.searching)

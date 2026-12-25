@@ -23,6 +23,7 @@ from pyface.qt.QtWidgets import QApplication, QScrollArea, QVBoxLayout, QWidget
 from traits.api import observe
 
 # Microdrop package imports.
+from peripheral_controller.consts import START_DEVICE_MONITORING
 from template_status_and_controls.base_dock_pane import (
     BaseStatusDockPane,
     build_status_icon_tooltip,
@@ -41,7 +42,7 @@ from microdrop_utils.dramatiq_pub_sub_helpers import publish_message
 from microdrop_utils.pyside_helpers import ClickableLabel
 
 # Local imports.
-from .consts import DEVICE_NAME, PKG, START_DEVICE_MONITORING, PKG_name, listener_name
+from .consts import DEVICE_NAME, PKG, PKG_name, listener_name
 from .message_handler import PeripheralMessageHandler
 from .model import PeripheralModel
 

@@ -45,7 +45,7 @@ logger = get_logger(__name__)
 
 class PeripheralMessageHandler(BaseMessageHandler):
     """Updates the Z-Stage model from ZStage/signals/# plus the realtime-mode
-    and start-monitoring request topics the pane also listens to."""
+    request topic the pane also listens to."""
 
     model = Instance(PeripheralModel)
 
@@ -83,13 +83,10 @@ class PeripheralMessageHandler(BaseMessageHandler):
     def _on_position_updated_triggered(self, body):
         self.model.position = float(body)
 
-    def _on_start_device_monitoring_triggered(self, body):
-        self.model.search_requested = True
-
     def _on_searching_triggered(self, body):
         """Backend connection-scan state (JSON bool). Mirrored to the model so
-        the pane can disable the status-icon 'search connection' click while a
-        scan is already running."""
+        the pane can disable its 'search connection' clicks (status-bar icon
+        and status dot) while a scan is already running."""
         try:
             self.model.searching = bool(json.loads(body))
         except Exception:
