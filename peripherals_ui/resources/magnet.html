@@ -605,7 +605,7 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
     <p>With the board still connected, open <span class="ui">Edit ▸ Preferences...</span>, tab
     <span class="ui">Peripheral Settings</span>. Enter your number in <a href="#up-height">Up Height Mm</a> and click
     <span class="ui">Apply</span>. The <span class="ui">Up</span> button and every protocol step set to <em>Default</em> now use
-    it.</p></div>
+    it. Click <span class="ui">Up</span> once to check that the stage stops at this height.</p></div>
   </li>
   <li class="step" id="step-protocol">
     <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="Two protocol steps. Capture has Set Magnet and Magnet ticked. Release has only Set Magnet ticked."><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><g style="font-weight:700"><text x="12" y="28">Name</text><text x="92" y="28">Set Magnet</text><text x="188" y="28">Magnet</text></g><path d="M8 38H292M8 80H292" stroke="var(--line)"/><text x="12" y="64">Capture</text><text x="12" y="108">Release</text><g fill="var(--surface-2)" stroke="var(--ink)"><rect x="118" y="51" width="16" height="16" rx="2"/><rect x="204" y="51" width="16" height="16" rx="2"/><rect x="118" y="95" width="16" height="16" rx="2"/><rect x="204" y="95" width="16" height="16" rx="2"/></g><path d="M121 59l4 4l7 -8M207 59l4 4l7 -8M121 103l4 4l7 -8" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg></figure>
@@ -784,7 +784,8 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
 <section class="part" id="protocol">
 <h2>The magnet in a protocol</h2>
 <p class="intro">Each step has three cells for the magnet. The stage moves at the start of the step, before the step's electrodes
-switch, and the step normally waits until the stage has arrived.</p>
+switch, and the step normally waits until the stage has arrived. Pictures taken at the <em>start</em> of the step are taken
+before the magnet moves.</p>
 
 <div class="callout warn" id="set-magnet-warning"><p><strong>The likeliest mistake:</strong> an empty <span class="ui">Set Magnet</span>
 box does <em>not</em> mean “magnet down”. It means “leave the stage alone”. To lower the magnet, tick
@@ -863,8 +864,9 @@ box does <em>not</em> mean “magnet down”. It means “leave the stage alone�
     </div>
     <svg class="zs-draw" viewBox="0 0 420 220" role="img" aria-label="Side view of the stage"></svg>
     <p class="status" role="status" data-result></p>
-    <figcaption><strong>Try:</strong> run all three steps, then untick <span class="ui">Set Magnet</span> on step 3.
-    <strong>Notice:</strong> the magnet stays up, because nothing told it to go down. The up height is 23 mm here, and Home is
+    <figcaption><strong>Try:</strong> run all three steps. Then untick <span class="ui">Set Magnet</span> on step 3, click
+    <span class="ui">Start again</span> and run them again. <strong>Notice:</strong> now the magnet stays up, because nothing told
+    it to go down. The up height is 23 mm here, and Home is
     drawn at 0 mm. The drawing is not to scale.</figcaption>
   </figure>
 </article>
@@ -2056,7 +2058,7 @@ Tutorial.demo("set-magnet", function (figure, T) {
   var preview = figure.querySelector("[data-preview]");
   var result = figure.querySelector("[data-result]");
   var show = zsStage(figure.querySelector("svg"), T);
-  var done = 0;
+  var outcomes = [];
   var steps = [
     { name: "Capture", set: true, magnet: true },
     { name: "Wash", set: false, magnet: false },
@@ -2095,7 +2097,7 @@ Tutorial.demo("set-magnet", function (figure, T) {
   }
 
   function draw() {
-    var at = 0, words = "Before the run the stage is at home. Press Run step 1.";
+    var done = outcomes.length, at = 0, words = "Before the run the stage is at home. Press Run step 1.";
 
     steps.forEach(function (step, index) {
       step.magnet.disabled = !step.set.checked;
@@ -2104,7 +2106,7 @@ Tutorial.demo("set-magnet", function (figure, T) {
 
       if (index >= done) { step.out.textContent = "–"; return; }
 
-      var outcome = run(step, at);
+      var outcome = outcomes[index];
       at = outcome.at;
       words = "Step " + (index + 1) + ", " + step.name + ": " + outcome.words;
       step.out.textContent = zsMm(at);
@@ -2122,8 +2124,15 @@ Tutorial.demo("set-magnet", function (figure, T) {
     show(at);
   }
 
-  next.addEventListener("click", function () { done = Math.min(done + 1, steps.length); draw(); });
-  figure.querySelector("[data-restart]").addEventListener("click", function () { done = 0; draw(); });
+  /* A step keeps its result: editing its cells later moves nothing. */
+  next.addEventListener("click", function () {
+    var done = outcomes.length;
+
+    if (done < steps.length) { outcomes.push(run(steps[done], done ? outcomes[done - 1].at : 0)); }
+
+    draw();
+  });
+  figure.querySelector("[data-restart]").addEventListener("click", function () { outcomes = []; draw(); });
   figure.addEventListener("change", draw);
   draw();
 });
