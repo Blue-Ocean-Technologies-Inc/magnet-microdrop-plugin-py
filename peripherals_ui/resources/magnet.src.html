@@ -1,0 +1,804 @@
+<!--
+  (C) Copyright 2024-2026 Blue Ocean Technologies, Inc., Toronto, ON
+  All rights reserved.
+
+  This software is provided without warranty under the terms of the AGPL-3.0
+  license included in LICENSE and may be redistributed only under the
+  conditions described in the aforementioned license. The license is also
+  available online at https://www.gnu.org/licenses/agpl-3.0.txt
+
+  Thanks for using Microdrop open source!
+-->
+<title>Magnet (Z-Stage) Tutorial</title>
+<nav data-contents></nav>
+
+<style>
+.table-wrap { overflow-x: auto; }
+table.small td { overflow-wrap: anywhere; }
+.dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -2px; border: 0; padding: 0; }
+.dot.green { background: var(--ok); }
+.dot.yellow { background: var(--gold); }
+.dot.grey { background: var(--muted); }
+.zs-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+@media (max-width: 700px) { .zs-two { grid-template-columns: minmax(0, 1fr); } }
+.zs-pane { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; font-size: .9rem; }
+.zs-pane h4 { margin: 0 0 6px; }
+.zs-pane input[type="number"] { width: 5.5em; font: inherit; padding: 2px 4px; border: 1px solid var(--line); border-radius: 4px;
+  background: var(--surface-2); color: var(--ink); }
+.zs-pane button:disabled, .zs-pane input:disabled { opacity: .5; cursor: default; }
+.controls button[aria-disabled="true"] { opacity: .5; cursor: default; }
+.zs-pane button.dot { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+.zs-pane button.dot:disabled { opacity: 1; cursor: default; }
+.zs-bar { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); }
+figure.demo .zs-bar svg.ic { width: 24px; height: 24px; }
+table.zs-steps td, table.zs-steps th { vertical-align: middle; }
+table.zs-steps tr.now td { background: var(--accent-soft); }
+table.zs-steps select { font: inherit; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 4px; }
+table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
+.zs-draw text { font-size: 13px; fill: var(--ink); }
+.zs-draw text.soft { fill: var(--muted); }
+.zs-draw text.badge { fill: var(--bg); font-weight: 700; }
+</style>
+
+<header data-hero>
+  <h1>Magnet (Z-Stage)</h1>
+  <p>The Z-Stage is a small motor stage that moves a magnet up to your chip and back down. MicroDrop controls it through a
+  separate USB board. You need it for protocols that use magnetic beads: magnet up to engage, magnet down to let go. This page
+  shows how to connect the stage, move it by hand, and move it from the steps of a protocol.</p>
+</header>
+
+<!-- ============================================================ -->
+<section data-part id="walkthrough">
+<h2>Quick walkthrough</h2>
+<p class="intro">From an unplugged board to a protocol that raises and lowers the magnet.</p>
+<div class="callout warn"><p><strong>The stage is a moving part.</strong> It starts moving as soon as you click a button, change
+<span class="ui">Set Position</span>, or a protocol step tells it to. Keep fingers and loose items clear of it.</p></div>
+<ol class="steps">
+  <li class="step" id="step-connect">
+    <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="Status section with a green dot, Status: Active and Position: 0.00 mm"><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="14" y="30" style="font-weight:700">Status</text><circle cx="24" cy="58" r="8" fill="var(--ok)"/><text x="40" y="63">Status: Active</text><text x="140" y="63">Position: 0.00 mm</text><use href="#ic-stairs" x="14" y="88" width="24" height="24" style="fill:var(--ok)"/><text class="soft" x="46" y="105">Z-Stage icon, status bar</text></svg></figure>
+    <div class="step-text"><h4><span class="step-n">1</span>Connect the board</h4>
+    <p>Plug the Z-Stage board into a USB port. If it was plugged in when MicroDrop started, MicroDrop finds it on its own.</p>
+    <p>Open the pane with <span class="ui">View ▸ Peripherals UI Dock Pane</span>. If the round dot is yellow, click it to
+    search. The dot turns green and the text reads <span class="ui">Status: Active</span>.</p></div>
+  </li>
+  <li class="step" id="step-home">
+    <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="Controls section with the Up, Down and Home buttons, Home highlighted"><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="14" y="30" style="font-weight:700">Controls</text><g fill="var(--surface-2)" stroke="var(--line)"><rect x="14" y="48" width="82" height="32" rx="4"/><rect x="108" y="48" width="82" height="32" rx="4"/></g><rect x="202" y="48" width="82" height="32" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><g text-anchor="middle"><text x="55" y="69">Up</text><text x="149" y="69">Down</text><text x="243" y="69">Home</text></g></svg></figure>
+    <div class="step-text"><h4><span class="step-n">2</span>Send it home</h4>
+    <p>Click <span class="ui">Home</span>. The stage goes to its reference point, 0 mm. Do this first: until the stage has moved
+    once, the <a href="#position">Position</a> on screen may not be the real one.</p></div>
+  </li>
+  <li class="step" id="step-find-height">
+    <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="The Set Position box reading 18.50 mm"><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="14" y="62">Set Position:</text><rect x="108" y="42" width="176" height="32" rx="4" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><text x="120" y="63">18.50 mm</text><path d="M264 54l5 -6l5 6zM264 62l5 6l5 -6z" fill="var(--muted)"/></svg></figure>
+    <div class="step-text"><h4><span class="step-n">3</span>Find the height that works for your chip</h4>
+    <p>Raise the stage a little at a time with the arrows of <span class="ui">Set Position</span>. Each click adds 0.5 mm. Stop
+    when the magnet is where your setup needs it, and note the number.</p></div>
+  </li>
+  <li class="step" id="step-save-height">
+    <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="The Z-Stage Config box with Down Height Mm 0.50 and Up Height Mm 18.50"><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="14" y="28" style="font-weight:700">Z-Stage Config</text><text x="14" y="60">Down Height Mm</text><text x="14" y="98">Up Height Mm</text><rect x="150" y="42" width="134" height="28" rx="4" fill="var(--surface-2)" stroke="var(--line)"/><rect x="150" y="80" width="134" height="28" rx="4" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><text x="162" y="61">0.50</text><text x="162" y="99">18.50</text></svg></figure>
+    <div class="step-text"><h4><span class="step-n">4</span>Save it as the up height</h4>
+    <p>With the board still connected, open <span class="ui">Edit ▸ Preferences...</span>, tab
+    <span class="ui">Peripheral Settings</span>. Enter your number in <a href="#up-height">Up Height Mm</a> and click
+    <span class="ui">Apply</span>. The <span class="ui">Up</span> button and every protocol step set to <em>Default</em> now use
+    it.</p></div>
+  </li>
+  <li class="step" id="step-protocol">
+    <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="Two protocol steps. Capture has Set Magnet and Magnet ticked. Release has only Set Magnet ticked."><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><g style="font-weight:700"><text x="12" y="28">Name</text><text x="92" y="28">Set Magnet</text><text x="188" y="28">Magnet</text></g><path d="M8 38H292M8 80H292" stroke="var(--line)"/><text x="12" y="64">Capture</text><text x="12" y="108">Release</text><g fill="var(--surface-2)" stroke="var(--ink)"><rect x="118" y="51" width="16" height="16" rx="2"/><rect x="204" y="51" width="16" height="16" rx="2"/><rect x="118" y="95" width="16" height="16" rx="2"/><rect x="204" y="95" width="16" height="16" rx="2"/></g><path d="M121 59l4 4l7 -8M207 59l4 4l7 -8M121 103l4 4l7 -8" fill="none" stroke="var(--accent)" stroke-width="2.5"/></svg></figure>
+    <div class="step-text"><h4><span class="step-n">5</span>Use the magnet in a protocol</h4>
+    <p>In the protocol tree, tick <span class="ui">Set Magnet</span> <strong>and</strong> <span class="ui">Magnet</span> on the
+    step that needs the magnet up. On the step that should let go, tick <span class="ui">Set Magnet</span> and leave
+    <span class="ui">Magnet</span> empty. Steps in between need neither: the stage stays where it is.</p>
+    <p>Try the boxes in <a href="#try-set-magnet">Set Magnet or not</a> before you run it for real.</p></div>
+  </li>
+</ol>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="screen">
+<h2>What you see on screen</h2>
+<p class="intro">The plugin adds a pane, a status-bar icon, a menu, a preferences tab and three protocol columns.</p>
+<figure class="demo" id="pane-schematic">
+<svg class="zs-draw" viewBox="0 0 430 300" role="img" aria-label="The Z-Stage pane. Status holds a dot marked 1, the status text marked 2 and the position marked 3. Controls holds Up, Down and Home marked 4 and Set Position marked 5. Below is the status-bar icon marked 6.">
+  <rect x="1" y="1" width="428" height="224" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="14" y="24" style="font-weight:700">Peripherals UI Dock Pane</text>
+  <path d="M14 45h10l-5 7z" fill="var(--muted)"/><text x="32" y="53" style="font-weight:700">Status</text>
+  <circle cx="30" cy="78" r="7" fill="var(--ok)"/><text x="48" y="83">Status: Active</text><text x="196" y="83">Position: 18.50 mm</text>
+  <path d="M14 113h10l-5 7z" fill="var(--muted)"/><text x="32" y="121" style="font-weight:700">Controls</text>
+  <g fill="var(--surface-2)" stroke="var(--line)"><rect x="20" y="134" width="116" height="30" rx="4"/><rect x="146" y="134" width="116" height="30" rx="4"/><rect x="272" y="134" width="116" height="30" rx="4"/><rect x="146" y="180" width="242" height="30" rx="4"/></g>
+  <g text-anchor="middle"><text x="78" y="154">Up</text><text x="204" y="154">Down</text><text x="330" y="154">Home</text></g>
+  <text x="20" y="200">Set Position:</text><text x="158" y="200">18.50 mm</text>
+  <rect x="1" y="240" width="428" height="50" rx="8" fill="var(--surface)" stroke="var(--line)"/>
+  <text x="14" y="270">Status bar</text><use href="#ic-stairs" x="100" y="252" width="26" height="26" style="fill:var(--ok)"/>
+  <g fill="var(--accent)"><circle cx="30" cy="97" r="9"/><circle cx="160" cy="78" r="9"/><circle cx="338" cy="78" r="9"/><circle cx="406" cy="149" r="9"/><circle cx="406" cy="195" r="9"/><circle cx="146" cy="265" r="9"/></g>
+  <g text-anchor="middle"><text class="badge" x="30" y="102">1</text><text class="badge" x="160" y="83">2</text><text class="badge" x="338" y="83">3</text><text class="badge" x="406" y="154">4</text><text class="badge" x="406" y="200">5</text><text class="badge" x="146" y="270">6</text></g>
+</svg>
+<figcaption><strong>Schematic, not a screenshot.</strong> 1 <a href="#status-dot">Status dot</a> · 2
+<a href="#status-text">Status</a> · 3 <a href="#position">Position</a> · 4 <a href="#up-button">Up</a>,
+<a href="#down-button">Down</a>, <a href="#home-button">Home</a> · 5 <a href="#set-position">Set Position</a> · 6
+<a href="#icon-stage">status-bar icon</a>. Click the headings <span class="ui">Status</span> and
+<span class="ui">Controls</span> to fold a section.</figcaption>
+</figure>
+<ul class="uses">
+  <li id="where-pane"><strong>Pane:</strong> <span class="ui">View ▸ Peripherals UI Dock Pane</span>.</li>
+  <li id="where-menu"><strong>Menu:</strong> <span class="ui">Tools ▸ Peripherals ▸ Z-Stage</span>, with
+  <a href="#search-connection">Search Connection</a> and <a href="#firmware">Upload Firmware...</a>.</li>
+  <li id="where-preferences"><strong>Preferences:</strong> <span class="ui">Edit ▸ Preferences...</span>, tab
+  <span class="ui">Peripheral Settings</span>, box <span class="ui">Z-Stage Config</span>.</li>
+  <li id="where-columns"><strong>Protocol tree:</strong> the columns <a href="#col-set-magnet">Set Magnet</a>,
+  <a href="#col-magnet">Magnet</a> and <a href="#col-magnet-height">Magnet Height (mm)</a>. If you cannot see one, right-click
+  a column header and tick it.</li>
+</ul>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="icons">
+<h2>Dot colours and icons</h2>
+<div class="table-wrap">
+<table class="small icons-table">
+<thead><tr><th scope="col">Looks like</th><th scope="col">Name</th><th scope="col">What it means or does</th></tr></thead>
+<tbody>
+  <tr id="dot-green"><td class="icons"><span class="dot green" role="img" aria-label="Green dot"></span></td><td class="lbl">Connected</td><td>In the pane. The board is connected and the controls work.</td></tr>
+  <tr id="dot-yellow"><td class="icons"><span class="dot yellow" role="img" aria-label="Yellow dot"></span></td><td class="lbl">Click to search for Z-Stage connection</td><td>In the pane. No search has been started since MicroDrop opened. Click the dot to start one.</td></tr>
+  <tr id="dot-grey"><td class="icons"><span class="dot grey" role="img" aria-label="Grey dot"></span></td><td class="lbl">Disconnected</td><td>In the pane. No board yet, but a search was already started. MicroDrop looks every 2 seconds, so plugging the board in is enough. The dot cannot be clicked now.</td></tr>
+  <tr id="icon-stage"><td class="icons"><i data-glyph="ICON_STAIRS" data-label="Z-Stage status"></i></td><td class="lbl">Z-Stage Status</td><td>In the status bar at the bottom of the window. Green is <em>Connected</em>, grey is <em>Disconnected</em>. Click it to search for a connection.</td></tr>
+  <tr id="icon-auto-port"><td class="icons"><i data-glyph="ICON_AUTOMATION" data-label="Auto-detect port on"></i><i data-glyph="ICON_USB" data-label="Auto-detect port off"></i></td><td class="lbl">Auto-detect port</td><td>In the firmware window. On: MicroDrop finds the board. Off: it uses the port you pick.</td></tr>
+  <tr id="icon-refresh"><td class="icons"><i data-glyph="ICON_REFRESH" data-label="Re-scan serial ports"></i></td><td class="lbl">Re-scan serial ports</td><td>In the firmware window. Reads the list of ports again.</td></tr>
+  <tr id="icon-clear-log"><td class="icons"><i data-glyph="ICON_DELETE" data-label="Clear the log"></i></td><td class="lbl">Clear the log</td><td>In the firmware window. Empties the <span class="ui">Upload log</span>.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="pane-controls">
+<h2>The pane: readings and buttons</h2>
+<p class="intro">The buttons work whenever the board is connected. The DropBot's Realtime mode can be off.</p>
+
+<section data-term id="status-dot" data-where="Status section">
+  <h3>Status dot</h3>
+  <p>The connection at a glance, and the button that starts a search.</p>
+  <div data-read><p><span class="dot green"></span> green: connected. <span class="dot yellow"></span> yellow: click to search.
+  <span class="dot grey"></span> grey: disconnected, with a search already started. Rest the pointer on the dot to read its
+  state in words.</p></div>
+  <div data-typical="At start-up"><p>Yellow if no board was plugged in when MicroDrop started. If one was, the search starts by
+  itself and the dot turns green.</p></div>
+</section>
+
+<section data-term id="status-text" data-where="Status section">
+  <h3>Status</h3>
+  <p><strong>Status: Active</strong> means the board is connected. <strong>Status: Inactive</strong> means it is not, and the
+  controls are greyed out.</p>
+</section>
+
+<section data-term id="position" data-where="Status section">
+  <h3>Position</h3>
+  <p>The height of the stage in millimetres, as last reported by the board.</p>
+  <div data-read><p>It changes when a move has finished, not while the stage is moving.</p>
+  <p>MicroDrop does not ask for the position when it connects. After a restart it shows <strong>0.00 mm</strong> until a move
+  changes the height, even if the stage is up.</p></div>
+  <div data-typical><p>0.00 mm at start-up and after Home. Near the up or down height after those buttons.</p></div>
+</section>
+
+<section data-term id="up-button" data-where="Controls section">
+  <h3>Up</h3>
+  <p>Moves the stage to the up height stored in the board. This brings the magnet to the chip.</p>
+  <div data-read><p>If the stage is already there, nothing moves. The stored height is the one last applied in
+  <a href="#up-height">Up Height Mm</a> with the board connected.</p></div>
+</section>
+
+<section data-term id="down-button" data-where="Controls section">
+  <h3>Down</h3>
+  <p>Moves the stage to the down height stored in the board, taking the magnet away from the chip.</p>
+  <div data-read><p>Down is a height you choose (<a href="#down-height">Down Height Mm</a>). It is not the same as Home.</p></div>
+</section>
+
+<section data-term id="home-button" data-where="Controls section">
+  <h3>Home</h3>
+  <p>Sends the stage to its reference point, 0 mm.</p>
+  <div data-when><p>After connecting, or when you doubt the position.</p></div>
+  <div data-read><p><span class="ui">Position</span> reads 0.00 mm. The <span class="ui">Set Position</span> box then shows its
+  lowest value, 0.50 mm, because it cannot show 0.</p></div>
+</section>
+
+<section data-term id="set-position" data-where="Controls section">
+  <h3>Set Position</h3>
+  <p>Moves the stage to any height you enter.</p>
+  <div data-when><p>To find the right height for a chip, or to park the stage somewhere other than up or down.</p></div>
+  <div data-read><p>There is no OK button. The stage moves 0.3 seconds after your last change. If you pause while typing, a
+  half-typed number can be sent, so type it in one go or use the arrows.</p></div>
+  <div data-typical="Range"><p>0.50 to 28.00 mm. One click on an arrow is 0.5 mm. You can type two decimals.</p></div>
+</section>
+
+<section data-term id="search-connection" data-where="Tools ▸ Peripherals ▸ Z-Stage">
+  <h3>Search Connection</h3>
+  <p>Starts looking for the board. It does the same as clicking the yellow dot or the status-bar icon.</p>
+  <div data-read><p>The search repeats every 2 seconds until a board is found. If the board is unplugged later, MicroDrop starts
+  looking again by itself.</p></div>
+  <div data-when><p>When the dot is grey and cannot be clicked, for example after a firmware upload.</p></div>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="heights">
+<h2>Up and down heights</h2>
+<p class="intro"><span class="ui">Edit ▸ Preferences...</span>, tab <span class="ui">Peripheral Settings</span>, box
+<span class="ui">Z-Stage Config</span>. Set these once for your chip and holder.</p>
+
+<section data-term id="up-height" data-where="Z-Stage Config">
+  <h3>Up Height Mm</h3>
+  <p>The height that counts as “magnet up”, in millimetres.</p>
+  <div data-what><p>Used by the <a href="#up-button">Up</a> button, and by protocol steps whose
+  <a href="#col-magnet-height">Magnet Height</a> says <em>Default</em>.</p></div>
+  <div data-typical="Starting value"><p>23.0 mm. Allowed: 0.6 to 28.0 mm.</p></div>
+</section>
+
+<section data-term id="down-height" data-where="Z-Stage Config">
+  <h3>Down Height Mm</h3>
+  <p>The height that counts as “magnet down”, in millimetres.</p>
+  <div data-what><p>Used by the <a href="#down-button">Down</a> button. A protocol step that retracts the magnet passes through
+  this height on its way home.</p></div>
+  <div data-typical="Starting value"><p>0.5 mm. Allowed: 0.5 mm up to 0.1 mm below the up height.</p></div>
+</section>
+
+<section data-term id="apply-heights" data-where="Preferences window">
+  <h3>Apply, and where the heights are kept</h3>
+  <p>There are two copies of the heights: one in MicroDrop's preferences and one in the board.</p>
+  <div data-what><p>The <span class="ui">Up</span> and <span class="ui">Down</span> buttons use the board's copy. A
+  <em>Default</em> protocol step uses the preferences. <span class="ui">Apply</span> or <span class="ui">OK</span> saves the
+  preferences and sends <strong>only the values you changed</strong> to the board, which keeps them.</p></div>
+  <div data-read><p>If the board is not connected, the change is saved in the preferences but never reaches the board, and
+  MicroDrop does not send it later. A board that never got a height from MicroDrop uses its own. So the first time you use a
+  board, check that <span class="ui">Up</span> really goes to the height in the preferences.</p>
+  <p>To send a height again: connect the board, change the value, click <span class="ui">Apply</span>, change it back, and click
+  <span class="ui">Apply</span> again.</p></div>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="protocol">
+<h2>The magnet in a protocol</h2>
+<p class="intro">Each step has three cells for the magnet. The stage moves at the start of the step, before the step's electrodes
+switch, and the step normally waits until the stage has arrived.</p>
+
+<div class="callout warn" id="set-magnet-warning"><p><strong>The likeliest mistake:</strong> an empty <span class="ui">Set Magnet</span>
+box does <em>not</em> mean “magnet down”. It means “leave the stage alone”. To lower the magnet, tick
+<span class="ui">Set Magnet</span> and leave <span class="ui">Magnet</span> empty.</p></div>
+
+<div class="table-wrap">
+<table class="small" id="magnet-truth-table">
+<thead><tr><th scope="col">Set Magnet</th><th scope="col">Magnet</th><th scope="col">What the step does</th></tr></thead>
+<tbody>
+  <tr><td>Empty</td><td>Locked</td><td>Nothing. The stage stays where the last move left it. No waiting.</td></tr>
+  <tr><td>Ticked</td><td>Ticked</td><td>Raises (engages) the magnet to <span class="ui">Magnet Height (mm)</span>.</td></tr>
+  <tr><td>Ticked</td><td>Empty</td><td>Retracts the magnet: down to the board's down height, then home.</td></tr>
+</tbody>
+</table>
+</div>
+
+<section data-term id="col-set-magnet" data-where="protocol tree column">
+  <h3>Set Magnet</h3>
+  <p>Whether this step moves the stage at all.</p>
+  <div data-read><p>While it is empty, the other two cells are locked. They can still show old values, which are ignored.</p></div>
+  <div data-typical="Starting value"><p>Empty: the step leaves the stage alone.</p></div>
+</section>
+
+<section data-term id="col-magnet" data-where="protocol tree column">
+  <h3>Magnet</h3>
+  <p>Ticked: magnet up. Empty: magnet down and home. Counts only when <span class="ui">Set Magnet</span> is ticked.</p>
+  <div data-typical="Starting value"><p>Empty.</p></div>
+</section>
+
+<section data-term id="col-magnet-height" data-where="protocol tree column">
+  <h3>Magnet Height (mm)</h3>
+  <p>How high this step raises the magnet.</p>
+  <div data-read><p><strong>Default</strong> means “the <a href="#up-height">Up Height Mm</a> in the preferences at the moment the
+  step runs”. Change the preference and every <em>Default</em> step follows. A number is fixed for that step.</p>
+  <p>You can edit the cell only when <span class="ui">Set Magnet</span> and <span class="ui">Magnet</span> are both ticked.</p></div>
+  <div data-typical="Range"><p>Starts at Default. Then 0.50 to 28.00 mm, in steps of 0.1 mm. Any value below 0.50 counts as
+  Default; lower the box all the way to get back to it.</p></div>
+</section>
+
+<section data-term id="ack-wait" data-where="Protocol Settings tab">
+  <h3>Wait time for the stage</h3>
+  <p>The longest time a step waits for the board to report that the move is done.</p>
+  <div data-what><p>Open <span class="ui">Edit ▸ Preferences...</span>, tab <span class="ui">Protocol Settings</span>, table
+  <span class="ui">Column Ack Wait Times (0 = don't wait)</span>. The magnet's row is called <strong>Set Magnet</strong>.</p></div>
+  <div data-read><p>If the report comes sooner, the step goes on at once. If the time runs out, the run stops with
+  <em>Protocol error</em>. <strong>0</strong> means do not wait: the step goes on while the stage may still be moving, and a
+  failed move goes unnoticed. <strong>∞ (wait forever)</strong> never times out.</p></div>
+  <div data-typical="Starting value"><p>10 seconds.</p></div>
+</section>
+
+<section data-term id="preview-mode" data-where="arrow beside Play">
+  <h3>Preview Mode</h3>
+  <p>A practice run. The magnet columns are skipped, so the stage does not move and nothing is waited for.</p>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="cause-and-effect">
+<h2>What happens when you…</h2>
+<p class="intro">Four simulations. They follow MicroDrop's rules but move nothing real.</p>
+
+<section data-term id="try-set-magnet" data-where="simulation">
+  <h3>…tick Set Magnet, or not</h3>
+  <p>Three steps, run one at a time. The side view shows where each step leaves the magnet.</p>
+  <figure data-demo="set-magnet" data-title="Set Magnet or not" aria-label="Simulation: three protocol steps and a side view of the stage">
+    <div class="table-wrap">
+    <table class="small zs-steps">
+      <thead><tr><th scope="col">Step</th><th scope="col">Set Magnet</th><th scope="col">Magnet</th><th scope="col">Magnet Height (mm)</th><th scope="col">Stage after the step</th></tr></thead>
+      <tbody data-steps></tbody>
+    </table>
+    </div>
+    <div class="controls">
+      <button type="button" data-next>Run step 1</button>
+      <button type="button" data-restart>Start again</button>
+      <label><input type="checkbox" data-preview> Preview Mode</label>
+    </div>
+    <svg class="zs-draw" viewBox="0 0 420 220" role="img" aria-label="Side view of the stage"></svg>
+    <p class="status" role="status" data-result></p>
+    <figcaption><strong>Try:</strong> run all three steps, then untick <span class="ui">Set Magnet</span> on step 3.
+    <strong>Notice:</strong> the magnet stays up, because nothing told it to go down. The up height is 23 mm here, and Home is
+    drawn at 0 mm. The drawing is not to scale.</figcaption>
+  </figure>
+</section>
+
+<section data-term id="try-pane" data-where="simulation">
+  <h3>…plug in, unplug, and press the buttons</h3>
+  <p>A working copy of the pane, with the real stage drawn beside it.</p>
+  <figure data-demo="pane" data-title="Connect and move" aria-label="Simulation: the Z-Stage pane and a side view of the stage">
+    <div class="controls">
+      <button type="button" data-plug>Plug the board in</button>
+      <button type="button" data-relaunch>Restart MicroDrop</button>
+    </div>
+    <div class="zs-two">
+      <div class="zs-pane">
+        <h4>Status</h4>
+        <div class="controls"><button type="button" class="dot" data-dot></button><span data-status></span><span data-position></span></div>
+        <h4>Controls</h4>
+        <div class="controls"><button type="button" data-move="up">Up</button><button type="button" data-move="down">Down</button><button type="button" data-move="home">Home</button></div>
+        <div class="controls"><label>Set Position: <input type="number" data-set min="0.5" max="28" step="0.5" value="0.5"> mm</label></div>
+        <div class="zs-bar">Status bar <svg class="ic" data-bar role="img" aria-label="Z-Stage status icon"><use href="#ic-stairs"/></svg></div>
+      </div>
+      <svg class="zs-draw" viewBox="0 0 420 220" role="img" aria-label="Side view of the stage"></svg>
+    </div>
+    <p class="status" role="status" data-result></p>
+    <figcaption><strong>Try:</strong> plug the board in, click the yellow dot, click <span class="ui">Up</span>, then restart
+    MicroDrop. <strong>Notice:</strong> after the restart Position reads 0.00 mm while the stage is still up;
+    <span class="ui">Home</span> puts that right. Example heights: up 23 mm, down 0.5 mm. The search and the moves are instant
+    here; real ones take time.</figcaption>
+  </figure>
+</section>
+
+<section data-term id="try-heights" data-where="simulation">
+  <h3>…change a height in the preferences</h3>
+  <p>Two copies of the up height, and who uses which.</p>
+  <figure data-demo="heights" data-title="Which up height is used" aria-label="Simulation: the up height in the preferences and in the board">
+    <div class="controls">
+      <label for="zh-up">Up Height Mm</label><input type="range" id="zh-up" min="0.6" max="28" step="0.1" value="23"><output for="zh-up"></output>
+      <button type="button" data-apply>Apply</button>
+      <label><input type="checkbox" data-connected> Board connected</label>
+    </div>
+    <table data-readout aria-label="Up heights in use"></table>
+    <p class="status" role="status" data-result></p>
+    <figcaption><strong>Try:</strong> set about 18 mm and click <span class="ui">Apply</span> with the board disconnected. Then
+    connect it and click <span class="ui">Apply</span> again. <strong>Notice:</strong> the board still has the old height until
+    you change the value while it is connected. The board's starting 10.1 mm is an example of a board that MicroDrop has not set
+    yet.</figcaption>
+  </figure>
+</section>
+
+<section data-term id="try-wait" data-where="simulation">
+  <h3>…change the wait time</h3>
+  <p>One step with <span class="ui">Set Magnet</span> ticked. The bars show how long the stage moves and how long the step
+  waits.</p>
+  <figure data-demo="wait" data-title="Waiting for the stage" aria-label="Simulation: stage movement compared with the step's wait time">
+    <div class="controls">
+      <label for="zw-move">The move takes</label><input type="range" id="zw-move" min="1.5" max="13.5" step="1" value="4.5"><output for="zw-move"></output>
+      <label>Wait Time (s) <select data-limit><option value="0">0</option><option value="5">5.0</option><option value="10" selected>10.0</option><option value="20">20.0</option><option value="-1">∞ (wait forever)</option></select></label>
+    </div>
+    <div class="controls">
+      <label><input type="checkbox" data-connected checked> Board connected</label>
+      <label><input type="checkbox" data-preview> Preview Mode</label>
+    </div>
+    <svg class="zs-draw" viewBox="0 0 420 130" role="img" aria-label="Timeline"></svg>
+    <p class="status" role="status" data-result></p>
+    <figcaption><strong>Try:</strong> make the move longer than the wait, then set the wait to 0. <strong>Notice:</strong> a wait
+    that is too short stops the run, and a wait of 0 hides every problem. The move times are made up.</figcaption>
+  </figure>
+</section>
+
+<section data-term id="other-effects" data-where="in short">
+  <h3>…do something else</h3>
+  <ul class="uses">
+    <li><strong>Press Stop during a run, or let the run end:</strong> no command goes to the stage. If the magnet was up, it stays
+    up. Click <span class="ui">Home</span>, or make the last step retract it.</li>
+    <li><strong>Click a button in the pane during a run:</strong> it works, and moves the stage away from where the step put it.</li>
+    <li><strong>Edit a magnet cell in the protocol tree:</strong> nothing moves until the step runs.</li>
+    <li><strong>Unplug the board during a run:</strong> the next step with <span class="ui">Set Magnet</span> ticked waits, then
+    stops the run with <em>Protocol error</em>. Steps with it empty do not notice.</li>
+  </ul>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="firmware">
+<h2>Upload firmware</h2>
+<p class="intro">Firmware is the program inside the board. You rarely need this. Use it to update the board, or when a board no
+longer connects.</p>
+<ol>
+  <li>Make sure no protocol is running. Open <span class="ui">Tools ▸ Peripherals ▸ Z-Stage ▸ Upload Firmware...</span>. The window
+  <span class="ui">Upload Z-Stage Firmware</span> opens.</li>
+  <li>Leave <span class="ui">Auto-detect port</span> on and click <span class="ui">Upload</span>. The firmware is bundled with the
+  plugin, so there is no file to choose.</li>
+  <li>Wait for <strong>Upload finished successfully.</strong> in the <span class="ui">Upload log</span>. Keep the USB cable in
+  until then.</li>
+</ol>
+<p>A connected board is disconnected first and reconnects by itself afterwards. If it was not connected before, use
+<a href="#search-connection">Search Connection</a>.</p>
+
+<section data-term id="firmware-auto-port" data-where="Device &amp; port">
+  <h3>Auto-detect port</h3>
+  <p>On: MicroDrop finds the board. Off: it uses the <span class="ui">Port</span> you pick. Starts on.</p>
+</section>
+<section data-term id="firmware-port" data-where="Device &amp; port">
+  <h3>Port</h3>
+  <p>The USB connection to use. You can pick one only when <span class="ui">Auto-detect port</span> is off.</p>
+</section>
+<section data-term id="firmware-timeout" data-where="Device &amp; port">
+  <h3>Timeout (s)</h3>
+  <p>Stops an upload that runs longer than this. 0 to 10 000 seconds. Starts at 0, which means no limit.</p>
+</section>
+<section data-term id="firmware-log" data-where="Upload Z-Stage Firmware window">
+  <h3>Upload log</h3>
+  <p>Progress and the final result. If you click <span class="ui">Close</span> during an upload, MicroDrop asks <em>An upload is
+  still running — abort it and close?</em> If you do stop one, run the upload again before using the board.</p>
+</section>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="troubleshooting">
+<h2>Troubleshooting</h2>
+<div class="table-wrap">
+<table class="small">
+<thead><tr><th scope="col">What you see</th><th scope="col">Why</th><th scope="col">What to do</th></tr></thead>
+<tbody>
+  <tr id="help-yellow"><td>Yellow dot, <strong>Status: Inactive</strong></td><td>The board was not plugged in when MicroDrop started, and nobody has searched yet.</td><td>Plug it in and click the dot.</td></tr>
+  <tr id="help-grey"><td>Grey dot that stays grey</td><td>MicroDrop is searching but finds no board.</td><td>Check the USB cable and try another port. Then use <strong>Search Connection</strong>. If it still fails, <a href="#firmware">upload the firmware</a>.</td></tr>
+  <tr id="help-buttons-grey"><td>Up, Down, Home and Set Position are greyed out</td><td>The board is not connected.</td><td>Connect it. Realtime mode makes no difference.</td></tr>
+  <tr id="help-position-zero"><td><strong>Position: 0.00 mm</strong>, but the stage is up</td><td>The position is not read when MicroDrop connects.</td><td>Click <strong>Home</strong>.</td></tr>
+  <tr id="help-up-wrong"><td><strong>Up</strong> goes to a different height than the preferences say</td><td>The board has another height stored. The change was applied while it was disconnected, or was never sent.</td><td>Connect the board, change the value, <strong>Apply</strong>, change it back, <strong>Apply</strong>. See <a href="#apply-heights">Apply</a>.</td></tr>
+  <tr id="help-magnet-stays-up"><td>The magnet stays up in a later step</td><td><strong>Set Magnet</strong> is empty there, so the stage is left alone.</td><td>Tick <strong>Set Magnet</strong> and leave <strong>Magnet</strong> empty.</td></tr>
+  <tr id="help-magnet-down"><td>The magnet goes down when you wanted it to stay</td><td><strong>Set Magnet</strong> is ticked and <strong>Magnet</strong> is empty. That retracts it.</td><td>Untick <strong>Set Magnet</strong> to leave it alone, or tick <strong>Magnet</strong> to raise it.</td></tr>
+  <tr id="help-cells-locked"><td>You cannot tick <strong>Magnet</strong> or edit the height</td><td>The cells unlock from left to right.</td><td>Tick <strong>Set Magnet</strong>, then <strong>Magnet</strong>, then edit the height.</td></tr>
+  <tr id="help-no-columns"><td>No magnet columns in the protocol tree</td><td>They are hidden, or the plugin is switched off.</td><td>Right-click a column header and tick them. If they are not listed, check the plugin <em>Magnet Peripherals (Z-Stage)</em> in <strong>Tools ▸ Manage Plugins…</strong></td></tr>
+  <tr id="help-timeout"><td><strong>Protocol error</strong>: “The Set Magnet column failed during on_step.” and “Timed out after 10.0s waiting for a reply on 'ZStage/signals/magnet_applied'.”</td><td>The board did not report the move in time. It is disconnected, the move failed, or the move is slower than the wait.</td><td>Check the dot. If it is green, click <strong>Home</strong> and <strong>Up</strong> to test the stage. If it moves but slowly, raise the <a href="#ack-wait">wait time</a>.</td></tr>
+  <tr id="help-ack-off"><td>Warning before a run: <strong>Set Magnet ack wait off</strong></td><td>The wait time is 0, so the run would not notice a failed move.</td><td>Set the <a href="#ack-wait">wait time</a> back to 10.</td></tr>
+  <tr id="help-preview"><td>The protocol runs but the stage never moves</td><td><strong>Preview Mode</strong> is on, no step has <strong>Set Magnet</strong> ticked, or the wait is 0 and the board is disconnected.</td><td>Check these three in turn.</td></tr>
+  <tr id="help-no-port"><td><strong>Cannot upload</strong>: “Manual port mode is on but no port is selected.”</td><td>Auto-detect is off and no port is chosen.</td><td>Plug the board in, re-scan and pick a port, or turn <strong>Auto-detect port</strong> on.</td></tr>
+  <tr id="help-upload-failed"><td><strong>Upload FAILED (see the log above).</strong> or <strong>Upload CRASHED:</strong></td><td>The upload did not complete. The lines above the message say why.</td><td>Read the last lines of the log, check the cable, and upload again.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<!-- ============================================================ -->
+<section data-part id="caveats">
+<h2>Caveats</h2>
+<div class="callout warn">
+<ul class="uses">
+  <li><strong>Empty Set Magnet is not “magnet down”.</strong> It leaves the stage alone.</li>
+  <li><strong>A run does not lower the magnet when it ends or is stopped.</strong> Add a last step with
+  <span class="ui">Set Magnet</span> ticked and <span class="ui">Magnet</span> empty.</li>
+  <li><strong>Start a protocol from a known position.</strong> Until the first step with <span class="ui">Set Magnet</span>
+  ticked, the stage is wherever you left it.</li>
+  <li><strong>Default can change under you.</strong> A <em>Default</em> step follows the current preferences. Enter a number if
+  the protocol must always use the same height.</li>
+  <li><strong>MicroDrop does not know how much room there is under your chip.</strong> It accepts any height up to 28 mm. Find
+  the right one in small steps first.</li>
+  <li><strong>Apply height changes with the board connected.</strong> Otherwise they do not reach it.</li>
+</ul>
+</div>
+</section>
+
+<section data-part id="glossary">
+<h2>Glossary</h2>
+<dl class="glossary">
+  <dt id="glossary-z-stage">Z-Stage</dt><dd>The motor stage that moves the magnet up and down.</dd>
+  <dt id="glossary-engage">Engage</dt><dd>Bring the magnet up to the chip.</dd>
+  <dt id="glossary-retract">Retract</dt><dd>Take the magnet away: to the down height, then home.</dd>
+  <dt id="glossary-home">Home</dt><dd>The stage's reference point, 0 mm.</dd>
+  <dt id="glossary-default">Default</dt><dd>In a protocol step: use the up height from the preferences.</dd>
+  <dt id="glossary-ack">Ack (acknowledgement)</dt><dd>The board's report that a move is done.</dd>
+  <dt id="glossary-board">mr-box peripheral board</dt><dd>The USB board that drives the stage. The firmware window uses this name.</dd>
+  <dt id="glossary-firmware">Firmware</dt><dd>The program inside the board.</dd>
+  <dt id="glossary-realtime">Realtime mode</dt><dd>The DropBot's live mode. High voltage reaches the lit electrodes only while it is on. The Z-Stage does not depend on it.</dd>
+</dl>
+</section>
+
+<script>
+var ZS_UP = 23, ZS_DOWN = 0.5, ZS_MIN = 0.5, ZS_MAX = 28;
+
+function zsMm(value) { return value.toFixed(2) + " mm"; }
+
+/* Side view of the stage; returns show(height). */
+function zsStage(svg, T) {
+  var sy = T.scale(0, ZS_MAX, 190, 64);
+
+  T.clear(svg);
+  T.el("rect", { x: 100, y: 28, width: 220, height: 14, rx: 3, fill: "var(--surface)", stroke: "var(--ink)" }, svg);
+  T.text(svg, 210, 20, "Chip", { "text-anchor": "middle" });
+  T.el("line", { x1: 60, x2: 60, y1: sy(ZS_MAX), y2: sy(0), stroke: "var(--muted)" }, svg);
+  [0, 10, 20, 28].forEach(function (mm) {
+    T.el("line", { x1: 54, x2: 60, y1: sy(mm), y2: sy(mm), stroke: "var(--muted)" }, svg);
+    T.text(svg, 50, sy(mm) + 4, mm ? String(mm) : "0 mm", { "text-anchor": "end" });
+  });
+
+  var stage = T.el("g", {}, svg);
+  T.el("line", { x1: 60, x2: 160, y1: 0, y2: 0, stroke: "var(--muted)", "stroke-dasharray": "4 4" }, stage);
+  T.el("rect", { x: 180, y: 0, width: 60, height: 14, rx: 2, fill: "var(--down)" }, stage);
+  T.el("rect", { x: 160, y: 14, width: 100, height: 8, rx: 2, fill: "var(--muted)" }, stage);
+  T.text(stage, 270, 14, "Magnet");
+
+  if (!T.reduceMotion) { stage.style.transition = "transform .6s ease"; }
+
+  return function (height) {
+    stage.style.transform = "translateY(" + sy(height) + "px)";
+    svg.setAttribute("aria-label", "Side view: the magnet is at " + zsMm(height) + ".");
+  };
+}
+
+Tutorial.demo("set-magnet", function (figure, T) {
+  var body = figure.querySelector("[data-steps]");
+  var next = figure.querySelector("[data-next]");
+  var preview = figure.querySelector("[data-preview]");
+  var result = figure.querySelector("[data-result]");
+  var show = zsStage(figure.querySelector("svg"), T);
+  var done = 0;
+  var steps = [
+    { name: "Capture", set: true, magnet: true },
+    { name: "Wash", set: false, magnet: false },
+    { name: "Release", set: true, magnet: false }
+  ].map(function (start, index) {
+    var row = document.createElement("tr"), label = "Step " + (index + 1) + " " + start.name + ": ";
+
+    row.innerHTML = "<td>" + (index + 1) + " " + start.name + "</td>" +
+      '<td><input type="checkbox" aria-label="' + label + 'Set Magnet"></td>' +
+      '<td><input type="checkbox" aria-label="' + label + 'Magnet"></td>' +
+      '<td><select aria-label="' + label + 'Magnet Height in millimetres"><option value="0">Default</option>' +
+      '<option value="10">10.00</option><option value="15">15.00</option><option value="20">20.00</option></select></td><td></td>';
+    body.appendChild(row);
+
+    var boxes = row.querySelectorAll("input");
+    boxes[0].checked = start.set;
+    boxes[1].checked = start.magnet;
+
+    return { row: row, name: start.name, set: boxes[0], magnet: boxes[1], height: row.querySelector("select"), out: row.lastChild };
+  });
+
+  function run(step, from) {
+    if (preview.checked) { return { at: from, words: "Preview Mode skips the magnet. The stage does not move." }; }
+
+    if (!step.set.checked) { return { at: from, words: "Set Magnet is empty, so the stage is left alone at " + zsMm(from) + "." }; }
+
+    if (!step.magnet.checked) { return { at: 0, words: "Set Magnet is ticked and Magnet is empty, so the magnet is retracted: down, then home." }; }
+
+    var fixed = Number(step.height.value);
+
+    return {
+      at: fixed || ZS_UP,
+      words: "Both boxes are ticked, so the magnet goes to " + zsMm(fixed || ZS_UP) +
+        (fixed ? ", the height set in the step." : ", the up height from the preferences.")
+    };
+  }
+
+  function draw() {
+    var at = 0, words = "Before the run the stage is at home. Press Run step 1.";
+
+    steps.forEach(function (step, index) {
+      step.magnet.disabled = !step.set.checked;
+      step.height.disabled = !(step.set.checked && step.magnet.checked);
+      step.row.className = index === done - 1 ? "now" : "";
+
+      if (index >= done) { step.out.textContent = "–"; return; }
+
+      var outcome = run(step, at);
+      at = outcome.at;
+      words = "Step " + (index + 1) + ", " + step.name + ": " + outcome.words;
+      step.out.textContent = zsMm(at);
+    });
+
+    var finished = done === steps.length;
+
+    /* aria-disabled, not disabled: the button keeps the keyboard focus. */
+    next.setAttribute("aria-disabled", String(finished));
+    next.textContent = finished ? "Run finished" : "Run step " + (done + 1);
+
+    if (finished) { words += at > 0 ? " The run is over and the magnet is still up." : " The run is over and the magnet is down."; }
+
+    result.textContent = words;
+    show(at);
+  }
+
+  next.addEventListener("click", function () { done = Math.min(done + 1, steps.length); draw(); });
+  figure.querySelector("[data-restart]").addEventListener("click", function () { done = 0; draw(); });
+  figure.addEventListener("change", draw);
+  draw();
+});
+
+Tutorial.demo("pane", function (figure, T) {
+  var q = function (selector) { return figure.querySelector(selector); };
+  var dot = q("[data-dot]"), plug = q("[data-plug]"), box = q("[data-set]"), bar = q("[data-bar]"), result = q("[data-result]");
+  var show = zsStage(q("svg.zs-draw"), T);
+  var state = { plugged: false, searched: false, connected: false, real: 0, shown: 0 };
+
+  function draw(words) {
+    state.connected = state.plugged && state.searched;
+
+    var look = state.connected ? ["green", "Connected"] :
+      state.searched ? ["grey", "Disconnected"] : ["yellow", "Click to search for Z-Stage connection"];
+
+    dot.className = "dot " + look[0];
+    dot.title = look[1];
+    dot.setAttribute("aria-label", "Status dot, " + look[0] + ": " + look[1]);
+    dot.disabled = look[0] !== "yellow";
+    plug.textContent = state.plugged ? "Unplug the board" : "Plug the board in";
+    q("[data-status]").textContent = "Status: " + (state.connected ? "Active" : "Inactive");
+    q("[data-position]").textContent = "Position: " + zsMm(state.shown);
+    box.value = Math.max(state.shown, ZS_MIN).toFixed(2);
+    box.disabled = !state.connected;
+    figure.querySelectorAll("[data-move]").forEach(function (button) { button.disabled = !state.connected; });
+    bar.style.fill = state.connected ? "var(--ok)" : "var(--muted)";
+    bar.setAttribute("aria-label", "Z-Stage status icon: " + (state.connected ? "Connected" : "Disconnected"));
+    result.textContent = words;
+    show(state.real);
+  }
+
+  /* The pane's number changes only when a move changes the board's position. */
+  function move(target, words) {
+    var moved = target !== state.real;
+
+    state.real = target;
+
+    if (moved) { state.shown = target; }
+
+    draw(moved ? words : "The stage was already there, so nothing changed." +
+      (state.shown !== state.real ? " Position still shows the wrong height." : ""));
+  }
+
+  plug.addEventListener("click", function () {
+    state.plugged = !state.plugged;
+
+    if (!state.plugged) {
+      draw(state.searched ? "Unplugged. The controls are locked and MicroDrop keeps looking for the board." : "Unplugged.");
+    } else {
+      draw(state.searched ? "MicroDrop was already searching, so it connects by itself." : "Plugged in, but nobody has searched yet. Click the yellow dot.");
+    }
+  });
+
+  dot.addEventListener("click", function () {
+    state.searched = true;
+    draw(state.plugged ? "Found the board. The controls are unlocked." : "Searching. No board is plugged in, so the dot is grey. Plug the board in.");
+  });
+
+  q("[data-relaunch]").addEventListener("click", function () {
+    state.searched = state.plugged;
+    state.shown = 0;
+    draw(!state.plugged ? "MicroDrop started without a board: the dot is yellow." :
+      "MicroDrop found the board at start-up. " + (state.real ? "Position reads 0.00 mm, but the stage is at " + zsMm(state.real) + "." : "The stage is at home."));
+  });
+
+  q('[data-move="up"]').addEventListener("click", function () { move(ZS_UP, "The stage moved to the up height."); });
+  q('[data-move="down"]').addEventListener("click", function () { move(ZS_DOWN, "The stage moved to the down height."); });
+  q('[data-move="home"]').addEventListener("click", function () { move(0, "The stage is at home. Set Position shows 0.50, its lowest value."); });
+
+  box.addEventListener("change", function () {
+    var wanted = Number(box.value) || ZS_MIN;
+
+    move(Math.min(ZS_MAX, Math.max(ZS_MIN, wanted)), "The stage moved to the height you entered.");
+  });
+
+  draw("MicroDrop started without a board: the dot is yellow and the controls are locked.");
+});
+
+Tutorial.demo("heights", function (figure, T) {
+  var up = figure.querySelector("#zh-up");
+  var connected = figure.querySelector("[data-connected]");
+  var table = figure.querySelector("[data-readout]");
+  var result = figure.querySelector("[data-result]");
+  var saved = 23, board = 10.1;
+
+  function draw(words) {
+    T.readout(table, [
+      { label: "Preferences (saved)", now: saved, start: 23, digits: 1, unit: "mm" },
+      { label: "Stored in the board", now: board, start: 10.1, digits: 1, unit: "mm" },
+      { label: "The Up button goes to", now: board, start: 10.1, digits: 1, unit: "mm" },
+      { label: "A Default step goes to", now: saved, start: 23, digits: 1, unit: "mm" }
+    ]);
+    result.textContent = words;
+  }
+
+  T.bind(up, function () {
+    draw(Number(up.value) === saved ? "This is the saved value." : "Not saved yet. Click Apply.");
+  }, function (value) { return Number(value).toFixed(1) + " mm"; });
+
+  connected.addEventListener("change", function () {
+    draw(connected.checked ? "Connected. Connecting does not send the preferences to the board." : "Disconnected.");
+  });
+
+  figure.querySelector("[data-apply]").addEventListener("click", function () {
+    var wanted = Number(up.value);
+
+    if (wanted === saved) {
+      draw("Nothing changed, so nothing was sent to the board.");
+      return;
+    }
+
+    saved = wanted;
+
+    if (connected.checked) {
+      board = wanted;
+      draw("Saved and sent. Up and Default now agree.");
+    } else {
+      draw("Saved in the preferences only. The board is not connected and will not get this value later.");
+    }
+  });
+
+  draw("The two copies differ, so Up and a Default step go to different heights.");
+});
+
+Tutorial.demo("wait", function (figure, T) {
+  var move = figure.querySelector("#zw-move");
+  var limit = figure.querySelector("[data-limit]");
+  var connected = figure.querySelector("[data-connected]");
+  var preview = figure.querySelector("[data-preview]");
+  var svg = figure.querySelector("svg");
+  var result = figure.querySelector("[data-result]");
+  var END = 20;
+
+  function draw() {
+    var wait = Number(limit.value), forever = wait < 0;
+    var moving = connected.checked && !preview.checked ? Number(move.value) : 0;
+    var waited = 0, bad = false, words;
+
+    if (preview.checked) {
+      words = "Preview Mode: nothing is sent and the step goes on at once.";
+    } else if (wait === 0) {
+      bad = !connected.checked;
+      words = bad ? "The step goes on at once. The stage never moved, and nothing told you." :
+        "The step goes on at once, while the stage is still moving.";
+    } else if (connected.checked && (forever || moving < wait)) {
+      waited = moving;
+      words = "The board reports after " + moving.toFixed(1) + " s and the step goes on. The rest of the wait is not used.";
+    } else if (forever) {
+      waited = END;
+      bad = true;
+      words = "No board, so no report ever comes. The run waits until you press Stop.";
+    } else {
+      waited = wait;
+      bad = true;
+      words = "Protocol error: Timed out after " + wait.toFixed(1) + "s. The run stops." +
+        (connected.checked ? " The stage still finishes its move." : " The board is not connected.");
+    }
+
+    var sx = T.scale(0, END, 104, 400);
+    T.clear(svg);
+    T.text(svg, 6, 33, "Stage moves");
+    T.text(svg, 6, 73, "Step waits");
+    T.el("line", { x1: sx(0), x2: sx(END), y1: 92, y2: 92, stroke: "var(--muted)" }, svg);
+    T.el("rect", { x: sx(0), y: 18, width: sx(moving) - sx(0), height: 22, fill: "var(--blue)" }, svg);
+    T.el("rect", { x: sx(0), y: 58, width: sx(waited) - sx(0), height: 22, fill: bad ? "var(--down)" : "var(--ok)" }, svg);
+    [0, 5, 10, 15, 20].forEach(function (second) {
+      T.el("line", { x1: sx(second), x2: sx(second), y1: 92, y2: 97, stroke: "var(--muted)" }, svg);
+      T.text(svg, sx(second), 113, second + " s", { "text-anchor": "middle" });
+    });
+    svg.setAttribute("aria-label", "Timeline: the stage moves for " + moving.toFixed(1) + " seconds. The step waits " +
+      (forever && bad ? "without end." : waited.toFixed(1) + " seconds."));
+    result.innerHTML = '<span class="' + (bad ? "bad" : "good") + '"></span>';
+    result.firstChild.textContent = words;
+  }
+
+  T.bind(move, draw, function (value) { return Number(value).toFixed(1) + " s"; });
+  [limit, connected, preview].forEach(function (input) { input.addEventListener("change", draw); });
+  draw();
+});
+</script>

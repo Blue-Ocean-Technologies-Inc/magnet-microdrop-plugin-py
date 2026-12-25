@@ -10,6 +10,7 @@
 
 # Standard library imports.
 import os
+from pathlib import Path
 
 # Microdrop package imports.
 from dropbot_controller.consts import SET_REALTIME_MODE
@@ -23,6 +24,9 @@ PKG = ".".join(__name__.split(".")[:-1])
 PKG_name = PKG.title().replace("_", " ").replace("Ui", "UI")
 
 current_folder_path = os.path.dirname(os.path.abspath(__file__))
+
+#: Help > Tutorials page, built from resources/magnet.src.html.
+MAGNET_TUTORIAL_HTML_PATH = Path(__file__).parent / "resources" / "magnet.html"
 
 listener_name = f"{PKG}_listener"
 
