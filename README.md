@@ -19,11 +19,11 @@ interactive examples and troubleshooting. In short:
 
 - **Connect.** Plug in the board over USB and open **View ▸ Peripherals UI Dock
   Pane**. A yellow dot means click to search, green means connected, and grey
-  means disconnected with a search already started. **Tools ▸ Peripherals ▸
+  means disconnected with a search running. **Tools ▸ Peripherals ▸
   Z-Stage ▸ Search Connection** also starts a search.
 - **Move by hand.** Use **Up**, **Down**, **Home** or **Set Position** (0.5 to
-  28.0 mm). Realtime mode can be off. Click **Home** first: the position is not
-  read when MicroDrop connects.
+  28.0 mm). Realtime mode can be off. The position is read when the board
+  connects. Click **Home** first to start from a known height.
 - **Set the heights.** Open **Edit ▸ Preferences... ▸ Peripheral Settings ▸
   Z-Stage Config**. The defaults are 0.5 mm down and 23.0 mm up. Apply changes
   with the board connected, or they do not reach it.

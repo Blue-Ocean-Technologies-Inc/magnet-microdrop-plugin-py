@@ -64,8 +64,8 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
   <li class="step" id="step-home">
     <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="Controls section with the Up, Down and Home buttons, Home highlighted"><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="14" y="30" style="font-weight:700">Controls</text><g fill="var(--surface-2)" stroke="var(--line)"><rect x="14" y="48" width="82" height="32" rx="4"/><rect x="108" y="48" width="82" height="32" rx="4"/></g><rect x="202" y="48" width="82" height="32" rx="4" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2"/><g text-anchor="middle"><text x="55" y="69">Up</text><text x="149" y="69">Down</text><text x="243" y="69">Home</text></g></svg></figure>
     <div class="step-text"><h4><span class="step-n">2</span>Send it home</h4>
-    <p>Click <span class="ui">Home</span>. The stage goes to its reference point, 0 mm. Do this first: until the stage has moved
-    once, the <a href="#position">Position</a> on screen may not be the real one.</p></div>
+    <p>Click <span class="ui">Home</span>. The stage goes to its reference point, 0 mm. Do this first, so that you
+    start from a known height.</p></div>
   </li>
   <li class="step" id="step-find-height">
     <figure class="step-panel"><svg class="zs-draw" viewBox="0 0 300 130" role="img" aria-label="The Set Position box reading 18.50 mm"><rect x="1" y="1" width="298" height="128" rx="6" fill="var(--surface)" stroke="var(--line)"/><text x="14" y="62">Set Position:</text><rect x="108" y="42" width="176" height="32" rx="4" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="2"/><text x="120" y="63">18.50 mm</text><path d="M264 54l5 -6l5 6zM264 62l5 6l5 -6z" fill="var(--muted)"/></svg></figure>
@@ -137,9 +137,9 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
 <thead><tr><th scope="col">Looks like</th><th scope="col">Name</th><th scope="col">What it means or does</th></tr></thead>
 <tbody>
   <tr id="dot-green"><td class="icons"><span class="dot green" role="img" aria-label="Green dot"></span></td><td class="lbl">Connected</td><td>In the pane. The board is connected and the controls work.</td></tr>
-  <tr id="dot-yellow"><td class="icons"><span class="dot yellow" role="img" aria-label="Yellow dot"></span></td><td class="lbl">Click to search for Z-Stage connection</td><td>In the pane. No search has been started since MicroDrop opened. Click the dot to start one.</td></tr>
-  <tr id="dot-grey"><td class="icons"><span class="dot grey" role="img" aria-label="Grey dot"></span></td><td class="lbl">Disconnected</td><td>In the pane. No board yet, but a search was already started. MicroDrop looks every 2 seconds, so plugging the board in is enough. The dot cannot be clicked now.</td></tr>
-  <tr id="icon-stage"><td class="icons"><i data-glyph="ICON_STAIRS" data-label="Z-Stage status"></i></td><td class="lbl">Z-Stage Status</td><td>In the status bar at the bottom of the window. Green is <em>Connected</em>, grey is <em>Disconnected</em>. Click it to search for a connection.</td></tr>
+  <tr id="dot-yellow"><td class="icons"><span class="dot yellow" role="img" aria-label="Yellow dot"></span></td><td class="lbl">Click to search for Z-Stage connection</td><td>In the pane. No board is connected and no search is running. Click the dot to start one.</td></tr>
+  <tr id="dot-grey"><td class="icons"><span class="dot grey" role="img" aria-label="Grey dot"></span></td><td class="lbl">Disconnected</td><td>In the pane. No board yet, and a search is running. MicroDrop looks every 2 seconds, so plugging the board in is enough. The dot cannot be clicked during a search.</td></tr>
+  <tr id="icon-stage"><td class="icons"><i data-glyph="ICON_STAIRS" data-label="Z-Stage status"></i></td><td class="lbl">Z-Stage Status</td><td>In the status bar at the bottom of the window. Green is <em>Connected</em>, grey is <em>Disconnected</em>. Click it to search for a connection. While a search is running, the tooltip says <em>Searching for device…</em> and a click does nothing.</td></tr>
   <tr id="icon-auto-port"><td class="icons"><i data-glyph="ICON_AUTOMATION" data-label="Auto-detect port on"></i><i data-glyph="ICON_USB" data-label="Auto-detect port off"></i></td><td class="lbl">Auto-detect port</td><td>In the firmware window. On: MicroDrop finds the board. Off: it uses the port you pick.</td></tr>
   <tr id="icon-refresh"><td class="icons"><i data-glyph="ICON_REFRESH" data-label="Re-scan serial ports"></i></td><td class="lbl">Re-scan serial ports</td><td>In the firmware window. Reads the list of ports again.</td></tr>
   <tr id="icon-clear-log"><td class="icons"><i data-glyph="ICON_DELETE" data-label="Clear the log"></i></td><td class="lbl">Clear the log</td><td>In the firmware window. Empties the <span class="ui">Upload log</span>.</td></tr>
@@ -157,7 +157,7 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
   <h3>Status dot</h3>
   <p>The connection at a glance, and the button that starts a search.</p>
   <div data-read><p><span class="dot green"></span> green: connected. <span class="dot yellow"></span> yellow: click to search.
-  <span class="dot grey"></span> grey: disconnected, with a search already started. Rest the pointer on the dot to read its
+  <span class="dot grey"></span> grey: disconnected, and a search is running. Rest the pointer on the dot to read its
   state in words.</p></div>
   <div data-typical="At start-up"><p>Yellow if no board was plugged in when MicroDrop started. If one was, the search starts by
   itself and the dot turns green.</p></div>
@@ -173,9 +173,9 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
   <h3>Position</h3>
   <p>The height of the stage in millimetres, as last reported by the board.</p>
   <div data-read><p>It changes when a move has finished, not while the stage is moving.</p>
-  <p>MicroDrop does not ask for the position when it connects. After a restart it shows <strong>0.00 mm</strong> until a move
-  changes the height, even if the stage is up.</p></div>
-  <div data-typical><p>0.00 mm at start-up and after Home. Near the up or down height after those buttons.</p></div>
+  <p>MicroDrop also reads the position when the board connects. This does not move the stage. Before the first connection it
+  shows <strong>0.00 mm</strong>, even if the stage is up. If you unplug the board, the last height stays on screen.</p></div>
+  <div data-typical><p>0.00 mm before a board connects and after Home. Near the up or down height after those buttons.</p></div>
 </section>
 
 <section data-term id="up-button" data-where="Controls section">
@@ -213,7 +213,8 @@ table.zs-steps input { width: 18px; height: 18px; accent-color: var(--accent); }
   <p>Starts looking for the board. It does the same as clicking the yellow dot or the status-bar icon.</p>
   <div data-read><p>The search repeats every 2 seconds until a board is found. If the board is unplugged later, MicroDrop starts
   looking again by itself.</p></div>
-  <div data-when><p>When the dot is grey and cannot be clicked, for example after a firmware upload.</p></div>
+  <div data-when><p>When the pane is closed, or after a firmware upload to a board that was not connected before. If a search is already
+  running, it changes nothing.</p></div>
 </section>
 </section>
 
@@ -363,8 +364,8 @@ box does <em>not</em> mean “magnet down”. It means “leave the stage alone�
     </div>
     <p class="status" role="status" data-result></p>
     <figcaption><strong>Try:</strong> plug the board in, click the yellow dot, click <span class="ui">Up</span>, then restart
-    MicroDrop. <strong>Notice:</strong> after the restart Position reads 0.00 mm while the stage is still up;
-    <span class="ui">Home</span> puts that right. Example heights: up 23 mm, down 0.5 mm. The search and the moves are instant
+    MicroDrop. <strong>Notice:</strong> MicroDrop reads the height again when it connects, so Position is right
+    and the stage does not move. Example heights: up 23 mm, down 0.5 mm. The search and the moves are instant
     here; real ones take time.</figcaption>
   </figure>
 </section>
@@ -433,8 +434,8 @@ longer connects.</p>
   <li>Wait for <strong>Upload finished successfully.</strong> in the <span class="ui">Upload log</span>. Keep the USB cable in
   until then.</li>
 </ol>
-<p>A connected board is disconnected first and reconnects by itself afterwards. If it was not connected before, use
-<a href="#search-connection">Search Connection</a>.</p>
+<p>A connected board is disconnected first and reconnects by itself afterwards. If it was not connected before, click the
+yellow dot or use <a href="#search-connection">Search Connection</a>.</p>
 
 <section data-term id="firmware-auto-port" data-where="Device &amp; port">
   <h3>Auto-detect port</h3>
@@ -442,7 +443,8 @@ longer connects.</p>
 </section>
 <section data-term id="firmware-port" data-where="Device &amp; port">
   <h3>Port</h3>
-  <p>The USB connection to use. You can pick one only when <span class="ui">Auto-detect port</span> is off.</p>
+  <p>The USB connection to use. When a board is connected, its port is already chosen. You can pick
+  another only when <span class="ui">Auto-detect port</span> is off.</p>
 </section>
 <section data-term id="firmware-timeout" data-where="Device &amp; port">
   <h3>Timeout (s)</h3>
@@ -462,10 +464,10 @@ longer connects.</p>
 <table class="small">
 <thead><tr><th scope="col">What you see</th><th scope="col">Why</th><th scope="col">What to do</th></tr></thead>
 <tbody>
-  <tr id="help-yellow"><td>Yellow dot, <strong>Status: Inactive</strong></td><td>The board was not plugged in when MicroDrop started, and nobody has searched yet.</td><td>Plug it in and click the dot.</td></tr>
-  <tr id="help-grey"><td>Grey dot that stays grey</td><td>MicroDrop is searching but finds no board.</td><td>Check the USB cable and try another port. Then use <strong>Search Connection</strong>. If it still fails, <a href="#firmware">upload the firmware</a>.</td></tr>
+  <tr id="help-yellow"><td>Yellow dot, <strong>Status: Inactive</strong></td><td>No search is running. For example, the board was not plugged in when MicroDrop started.</td><td>Plug it in and click the dot.</td></tr>
+  <tr id="help-grey"><td>Grey dot that stays grey</td><td>MicroDrop is searching but finds no board.</td><td>Check the USB cable and try another port. MicroDrop connects by itself when it finds the board. If it still fails, <a href="#firmware">upload the firmware</a>.</td></tr>
   <tr id="help-buttons-grey"><td>Up, Down, Home and Set Position are greyed out</td><td>The board is not connected.</td><td>Connect it. Realtime mode makes no difference.</td></tr>
-  <tr id="help-position-zero"><td><strong>Position: 0.00 mm</strong>, but the stage is up</td><td>The position is not read when MicroDrop connects.</td><td>Click <strong>Home</strong>.</td></tr>
+  <tr id="help-position-zero"><td><strong>Position: 0.00 mm</strong>, but the stage is up</td><td>The board has not connected since MicroDrop started, so the height is not known yet.</td><td>Connect the board. MicroDrop then reads the height. If it still looks wrong, click <strong>Home</strong>.</td></tr>
   <tr id="help-up-wrong"><td><strong>Up</strong> goes to a different height than the preferences say</td><td>The board has another height stored. The change was applied while it was disconnected, or was never sent.</td><td>Connect the board, change the value, <strong>Apply</strong>, change it back, <strong>Apply</strong>. See <a href="#apply-heights">Apply</a>.</td></tr>
   <tr id="help-magnet-stays-up"><td>The magnet stays up in a later step</td><td><strong>Set Magnet</strong> is empty there, so the stage is left alone.</td><td>Tick <strong>Set Magnet</strong> and leave <strong>Magnet</strong> empty.</td></tr>
   <tr id="help-magnet-down"><td>The magnet goes down when you wanted it to stay</td><td><strong>Set Magnet</strong> is ticked and <strong>Magnet</strong> is empty. That retracts it.</td><td>Untick <strong>Set Magnet</strong> to leave it alone, or tick <strong>Magnet</strong> to raise it.</td></tr>
@@ -634,6 +636,9 @@ Tutorial.demo("pane", function (figure, T) {
   function draw(words) {
     state.connected = state.plugged && state.searched;
 
+    /* The position is read when the board connects, and after every move. */
+    if (state.connected) { state.shown = state.real; }
+
     var look = state.connected ? ["green", "Connected"] :
       state.searched ? ["grey", "Disconnected"] : ["yellow", "Click to search for Z-Stage connection"];
 
@@ -653,16 +658,11 @@ Tutorial.demo("pane", function (figure, T) {
     show(state.real);
   }
 
-  /* The pane's number changes only when a move changes the board's position. */
   function move(target, words) {
     var moved = target !== state.real;
 
     state.real = target;
-
-    if (moved) { state.shown = target; }
-
-    draw(moved ? words : "The stage was already there, so nothing changed." +
-      (state.shown !== state.real ? " Position still shows the wrong height." : ""));
+    draw(moved ? words : "The stage was already there, so nothing changed.");
   }
 
   plug.addEventListener("click", function () {
@@ -671,20 +671,20 @@ Tutorial.demo("pane", function (figure, T) {
     if (!state.plugged) {
       draw(state.searched ? "Unplugged. The controls are locked and MicroDrop keeps looking for the board." : "Unplugged.");
     } else {
-      draw(state.searched ? "MicroDrop was already searching, so it connects by itself." : "Plugged in, but nobody has searched yet. Click the yellow dot.");
+      draw(state.searched ? "MicroDrop was already searching, so it connects by itself and reads the height." : "Plugged in, but nobody has searched yet. Click the yellow dot.");
     }
   });
 
   dot.addEventListener("click", function () {
     state.searched = true;
-    draw(state.plugged ? "Found the board. The controls are unlocked." : "Searching. No board is plugged in, so the dot is grey. Plug the board in.");
+    draw(state.plugged ? "Found the board and read its height. The controls are unlocked." : "Searching. No board is plugged in, so the dot is grey. Plug the board in.");
   });
 
   q("[data-relaunch]").addEventListener("click", function () {
     state.searched = state.plugged;
     state.shown = 0;
-    draw(!state.plugged ? "MicroDrop started without a board: the dot is yellow." :
-      "MicroDrop found the board at start-up. " + (state.real ? "Position reads 0.00 mm, but the stage is at " + zsMm(state.real) + "." : "The stage is at home."));
+    draw(!state.plugged ? "MicroDrop started without a board: the dot is yellow and Position reads 0.00 mm." :
+      "MicroDrop found the board at start-up and read its height: " + zsMm(state.real) + ". The stage did not move.");
   });
 
   q('[data-move="up"]').addEventListener("click", function () { move(ZS_UP, "The stage moved to the up height."); });
